@@ -1,0 +1,11 @@
+letsencrypt/live/
+letsencrypt/archive/
+ssl/mycert.key
+ssl/mycert.crt
+
+# Local config overrides (secrets); see src/inc/config.example.php
+src/inc/config.local.php
+
+# Environment variables
+conf/env.list
+

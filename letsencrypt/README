@@ -1,0 +1,69 @@
+#
+# CY!!!
+# 
+# Readme for generating certs for the website
+# on a new server you need to setup the direcctory structure and symlinks to the certs.
+# the certs are generated using a seperate certbot docker container. the containers purpose is to run the certbot # software and you can execute the certbot command to generate the keys
+# in your webserver directory, symlink or copy the files into the [webserver]/letsencrypt directory
+
+#
+# !! important !! 
+# VSCODE does not have permission to see the directories created during this process, you won't see anything
+# log into the server directory or use the terminal to copy files over. 
+# you might also need to chown -R reallyslick:reallyslick live 
+#
+#
+----
+
+This directory contains your keys and certificates.
+
+`[cert name]/privkey.pem`  : the private key for your certificate.
+`[cert name]/fullchain.pem`: the certificate file used in most server software.
+`[cert name]/chain.pem`    : used for OCSP stapling in Nginx >=1.3.7.
+`[cert name]/cert.pem`     : will break many server configurations, and should not be used
+                 without reading further documentation (see link below).
+
+WARNING: DO NOT MOVE OR RENAME THESE FILES!
+         Certbot expects these files to remain in this location in order
+         to function properly!
+
+We recommend not moving these files. For more information, see the Certbot
+User Guide at https://certbot.eff.org/docs/using.html#where-are-my-certificates.
+
+
+------------
+
+shell commands to creste certbot docker conainter and run command to generate certs. you will copy/symlink these certs to your web serv project directory
+
+------------
+
+# make dir
+mkdir _GIT/certbot
+cd _GIT/certbot
+
+# pull the certbot container from dockerhub
+docker pull certbot/certbot
+
+# Make a docker-compose.yml file 
+services:
+  certbot:
+    image: certbot/certbot
+    container_name: certbot
+    volumes:
+      - ./letsencrypt:/etc/letsencrypt
+      - ./letsencrypt-www:/var/www/certbot
+    entrypoint: ["/bin/sh", "-c", "trap exit TERM; while :; do sleep 1d & wait $${!}; done"]
+
+mk dir structure
+mkdir /_GIT/certbot/letsencrypt
+
+# run the docker container to create the certs in /letsencrypt/live/cyrusbavarian.com
+this action will fill in the letsencrypt directory
+docker run -it --rm   -p 80:80   -p 443:443   --name certbot   -v "letsencrypt_certificates:/etc/letsencrypt"   certbot/certbot certonly --standalone   --config-dir /home/reallyslick/_GIT/cynote/test --noninteractive --agree-tos --force-renewal --email cyrus.bavarian@gmail.com   -d www.cyrusbavarian.com -d cyrusbavarian.com
+
+# Copy or symlink these cert directorys (live and archive) into the same letsencrypt directory in cynote and cynoteapi (your web servers)
+copy/move the live and archive directory to your website.
+
+# troubleshoot: read certbot details
+openssl x509 -in mycert.crt -text -noout
+openssl x509 -in fullchain.pem -text -noout

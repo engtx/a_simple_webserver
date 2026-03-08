@@ -1,0 +1,20 @@
+services:
+  php-apache-environment:
+    image: lamp:latest
+    restart: unless-stopped
+    build:
+      context: ./
+      dockerfile: Dockerfile
+    container_name: cynote 
+    env_file:
+      - ./conf/env.list
+    environment:
+      BEAMDB: prod
+    volumes:
+      - ./src:/var/www/html
+      - ./ssl:/etc/ssl:ro
+      - ./letsencrypt:/etc/letsencrypt
+      - ./letsencrypt-www:/var/www/certbot
+    ports:
+      - 80:80
+      - 443:443 
